@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
@@ -8,64 +8,60 @@ export interface Menu {
   url_menu: string;
   parent_id: number;
   is_active: number;
-  isOpen?: boolean;
   children?: Menu[];
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+const BASE = 'http://localhost/Unit_test';
+
+@Injectable({ providedIn: 'root' })
 export class MenuService {
-  private apiUrl = 'http://localhost/Unit_test/api-menu.php';
-  private usersUrl = 'http://localhost/Unit_test/api-users.php';
-  private barangUrl = 'http://localhost/Unit_test/api-barang.php';
-  private userActionUrl = 'http://localhost/Unit_test/api-user-action.php';
-  private barangActionUrl = 'http://localhost/Unit_test/api-barang-action.php';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
-
+  /** Ambil menu dari table_menu, lalu ubah jadi pohon parent → children. */
   getMenus(): Observable<Menu[]> {
-    return this.http.get<Menu[]>(this.apiUrl).pipe(
-      map(rawMenus => this.buildMenuTree(rawMenus))
+    return this.http.get<Menu[]>(`${BASE}/api-menu.php`).pipe(
+      map(rows => this.buildTree(rows))
     );
   }
 
   getUsers(): Observable<any[]> {
-    return this.http.get<any[]>(this.usersUrl);
+    return this.http.get<any[]>(`${BASE}/api-users.php`);
   }
 
   getBarang(): Observable<any[]> {
-    return this.http.get<any[]>(this.barangUrl);
+    return this.http.get<any[]>(`${BASE}/api-barang.php`);
   }
 
   saveUser(data: any): Observable<any> {
-    return this.http.post<any>(this.userActionUrl, data);
+    return this.http.post<any>(`${BASE}/api-user-action.php`, data);
   }
 
   saveBarang(data: any): Observable<any> {
-    return this.http.post<any>(this.barangActionUrl, data);
+    return this.http.post<any>(`${BASE}/api-barang-action.php`, data);
   }
 
-  private buildMenuTree(list: Menu[]): Menu[] {
-    if (!Array.isArray(list)) return [];
-    const map = new Map<number, Menu>();
+  private buildTree(rows: Menu[]): Menu[] {
+    if (!Array.isArray(rows)) return [];
+
+    const items = rows
+      .map(r => ({
+        ...r,
+        id: Number(r.id),
+        parent_id: Number(r.parent_id),
+        is_active: Number(r.is_active),
+      }))
+      .filter(r => r.is_active === 1)
+      .sort((a, b) => a.id - b.id);
+
+    const byId = new Map<number, Menu>();
+    items.forEach(r => byId.set(r.id, { ...r, children: [] }));
+
     const roots: Menu[] = [];
-
-    list.forEach(item => {
-      map.set(item.id, { ...item, isOpen: false, children: [] });
-    });
-
-    list.forEach(item => {
-      const node = map.get(item.id);
-      if (node) {
-        if (item.parent_id === 0) {
-          roots.push(node);
-        } else {
-          const parentNode = map.get(item.parent_id);
-          if (parentNode) {
-            parentNode.children?.push(node);
-          }
-        }
+    byId.forEach(node => {
+      if (node.parent_id === 0) {
+        roots.push(node);
+      } else {
+        byId.get(node.parent_id)?.children?.push(node);
       }
     });
 

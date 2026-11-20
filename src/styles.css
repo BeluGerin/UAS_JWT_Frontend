@@ -1,1 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
+body { margin: 0; font-family: Arial, sans-serif; }
+h2 { margin-top: 0; color: #2c3e50; }
+
+.form-card { background: #fff; padding: 15px; margin-bottom: 20px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.form-card h4 { width: 100%; margin: 0 0 10px; font-size: 15px; color: #2c3e50; }
+.form-card input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; flex: 1; min-width: 150px; }
+
+.btn-save, .btn-cancel, .btn-edit, .btn-delete { border: none; padding: 6px 12px; border-radius: 4px; color: #fff; cursor: pointer; margin-right: 4px; }
+.btn-save { background: #27ae60; }
+.btn-cancel { background: #95a5a6; }
+.btn-edit { background: #f39c12; }
+.btn-delete { background: #c0392b; }
+
+.data-table { width: 100%; border-collapse: collapse; background: #fff; }
+.data-table th, .data-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+.data-table th { background: #2c3e50; color: #fff; }
