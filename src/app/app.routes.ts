@@ -8,6 +8,7 @@ import { BarangComponent } from './barang.component';
 import { MasterDetailComponent } from './master-detail.component';
 import { CascadeDropdown } from './cascade-dropdown/cascade-dropdown';
 import { UasMaster } from './uas-master/uas-master';
+import { TransaksiPage } from './transaksi/transaksi';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -23,6 +24,7 @@ export const routes: Routes = [
       { path: 'master-detail', component: MasterDetailComponent },
       { path: 'cascade', component: CascadeDropdown },
       { path: 'uas-master', component: UasMaster },
+      { path: 'transaksi', component: TransaksiPage },
     ],
   },
   { path: '**', redirectTo: 'login' },
